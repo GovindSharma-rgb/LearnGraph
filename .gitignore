@@ -1,7 +1,29 @@
 node_modules/
 dist/
+target/
 .env
 .env.*
+*.env
 !.env.example
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*.jks
+*.keystore
+.DS_Store
+deploy/*.env
+
+# Nested frontend checkout is retained locally for migration/review only.
+frontend/LearnGraph/
+
+# Local tools, reports, and generated assets.
+/.vscode/
+*.log
+coverage/
 playwright-report/
 test-results/
+
+# IDE run configurations can contain local database credentials.
+.idea/

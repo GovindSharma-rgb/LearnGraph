@@ -1,0 +1,56 @@
+name: college-learning-local
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-college_learning}
+      POSTGRES_USER: local_admin
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Set POSTGRES_ADMIN_PASSWORD in .env}
+      DB_MIGRATION_PASSWORD: ${DB_MIGRATION_PASSWORD:?Set DB_MIGRATION_PASSWORD in .env}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/local/01-bootstrap.sql:/docker-entrypoint-initdb.d/01-bootstrap.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -U local_admin -d "$$POSTGRES_DB"']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  backend:
+    image: maven:3.9-eclipse-temurin-21
+    working_dir: /workspace/backend
+    command: ["mvn", "--batch-mode", "spring-boot:run"]
+    environment: &backend_environment
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-college_learning}
+      DB_USERNAME: learning_app
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      DB_MIGRATION_USERNAME: learning_migrator
+      DB_MIGRATION_PASSWORD: ${DB_MIGRATION_PASSWORD:?Set DB_MIGRATION_PASSWORD in .env}
+      DB_RUNTIME_ROLE: learning_app
+      SERVER_ADDRESS: 0.0.0.0
+      JWT_SECRET: ${JWT_SECRET:?Set a random Base64 JWT_SECRET in .env}
+      JWT_ISSUER: ${JWT_ISSUER:-college-learning-local}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-college-learning-api}
+      JWT_TTL_SECONDS: ${JWT_TTL_SECONDS:-900}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
+    volumes: &backend_volumes
+      - .:/workspace
+      - maven_cache:/root/.m2
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8080}:8080"
+    depends_on: &database_dependency
+      postgres:
+        condition: service_healthy
+  verify:
+    image: maven:3.9-eclipse-temurin-21
+    profiles: ["verify"]
+    working_dir: /workspace/backend
+    command: ["mvn", "--batch-mode", "verify"]
+    environment: *backend_environment
+    volumes: *backend_volumes
+    depends_on: *database_dependency
+volumes:
+  postgres_data:
+  maven_cache:

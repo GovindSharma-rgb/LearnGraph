@@ -1,0 +1,59 @@
+-- REVIEW ONLY: refreshed plan for EXISTING learning_migrator, absent learning_app.
+-- Requires explicit approval and a working postgres administrative connection.
+-- Never echo commands, credential-bearing errors, or password variables.
+\set ON_ERROR_STOP on
+\getenv app_password DB_PASSWORD
+BEGIN;
+SET LOCAL lock_timeout = '5s';
+SET LOCAL statement_timeout = '30s';
+SET LOCAL password_encryption = 'scram-sha-256';
+DO $$
+BEGIN
+    IF current_database() <> 'postgres' OR current_user <> 'postgres' THEN
+        RAISE EXCEPTION 'Unexpected database or administrative identity';
+    END IF;
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'learning_app') THEN
+        RAISE EXCEPTION 'Runtime role already exists; inspect again';
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'learning_migrator'
+        AND rolcanlogin AND NOT rolsuper AND NOT rolcreatedb AND NOT rolcreaterole
+        AND NOT rolreplication AND NOT rolbypassrls) THEN
+        RAISE EXCEPTION 'Migration role changed; inspect again';
+    END IF;
+    IF has_database_privilege('learning_migrator', current_database(), 'CREATE')
+       OR EXISTS (SELECT 1 FROM pg_auth_members WHERE member = 'learning_migrator'::regrole) THEN
+        RAISE EXCEPTION 'Migration privileges changed; inspect again';
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_auth_members
+        WHERE roleid = 'learning_migrator'::regrole AND member = 'postgres'::regrole
+          AND admin_option AND NOT inherit_option AND NOT set_option) THEN
+        RAISE EXCEPTION 'Administrative membership changed; inspect again';
+    END IF;
+    IF EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'flyway')
+       OR EXISTS (SELECT 1 FROM pg_class WHERE relname = 'flyway_schema_history') THEN
+        RAISE EXCEPTION 'Flyway state changed; inspect again';
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'learning'
+        AND nspowner = 'postgres'::regrole AND nspacl IS NULL) THEN
+        RAISE EXCEPTION 'Learning ownership/ACL changed; inspect again';
+    END IF;
+    IF EXISTS (SELECT 1 FROM pg_depend WHERE refclassid = 'pg_namespace'::regclass
+        AND refobjid = 'learning'::regnamespace) THEN
+        RAISE EXCEPTION 'Learning has objects or dependencies';
+    END IF;
+END $$;
+CREATE ROLE learning_app LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE
+    NOREPLICATION NOBYPASSRLS PASSWORD :'app_password';
+GRANT CONNECT ON DATABASE postgres TO learning_app;
+-- CONNECT already works for migrator through PUBLIC; grant only missing CREATE.
+GRANT CREATE ON DATABASE postgres TO learning_migrator;
+-- Temporarily enable SET; preserve existing ADMIN=true and INHERIT=false.
+GRANT learning_migrator TO postgres WITH SET TRUE;
+CREATE SCHEMA flyway AUTHORIZATION learning_migrator;
+REVOKE ALL ON SCHEMA flyway FROM PUBLIC;
+GRANT learning_migrator TO postgres WITH SET FALSE;
+-- No CASCADE: this fails if dependent objects appeared since inspection.
+DROP SCHEMA learning RESTRICT;
+COMMIT;
+-- After approved provisioning: verify direct logins and effective grants.
+-- Only with migration approval: original V1/V2 via existing Spring Boot Flyway.

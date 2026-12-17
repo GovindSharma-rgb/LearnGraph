@@ -1,0 +1,58 @@
+spring:
+  application:
+    name: college-learning-platform
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:5}
+      connection-timeout: 10000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: learning
+        jdbc:
+          time_zone: UTC
+  flyway:
+    url: ${DB_URL}
+    user: ${DB_MIGRATION_USERNAME}
+    password: ${DB_MIGRATION_PASSWORD}
+    default-schema: flyway
+    schemas: flyway
+    create-schemas: false
+    locations: classpath:db/migration
+    clean-disabled: true
+    baseline-on-migrate: false
+    validate-on-migrate: true
+    placeholders:
+      runtimeRole: ${DB_RUNTIME_ROLE}
+  sql:
+    init:
+      mode: never
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  # Render sets PORT dynamically; SERVER_PORT remains the local override.
+  port: ${PORT:${SERVER_PORT:8080}}
+  error:
+    include-message: never
+    include-stacktrace: never
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+app:
+  auth:
+    secret: ${JWT_SECRET}
+    issuer: ${JWT_ISSUER:college-learning-local}
+    audience: ${JWT_AUDIENCE:college-learning-api}
+    ttl-seconds: ${JWT_TTL_SECONDS:900}
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}

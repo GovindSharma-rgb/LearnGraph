@@ -1,0 +1,12 @@
+# Run behind a TLS-terminating proxy. Keep the backend listener private.
+server:
+  forward-headers-strategy: none
+  shutdown: graceful
+spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+app:
+  auth:
+    issuer: ${JWT_ISSUER:}
+    audience: ${JWT_AUDIENCE:}
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:}

@@ -1,0 +1,35 @@
+{
+  "name": "college-learning-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite --host localhost --port 5173 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
+    "test": "playwright test",
+    "test:unit": "node --test tests/*.test.mjs",
+    "test:live": "node --test tests/live-api.mjs",
+    "test:live:student": "node --test tests/student-live.mjs"
+  },
+  "dependencies": {
+    "@xyflow/react": "12.12.1",
+    "axios": "1.21.0",
+    "lucide-react": "1.69.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router-dom": "7.18.5"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1",
+    "@tailwindcss/vite": "4.3.4",
+    "@testing-library/react": "16.3.3",
+    "@vitejs/plugin-react": "5.2.0",
+    "jsdom": "31.0.0",
+    "tailwindcss": "4.3.4",
+    "vite": "7.3.8"
+  }
+}
