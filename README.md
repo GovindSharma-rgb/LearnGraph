@@ -1,50 +1,76 @@
-# Phase 8 frontend
+# LearnGraph — College Learning Platform
 
-React + JavaScript, Vite 7, Tailwind 4 through `@tailwindcss/vite`, React Router,
-Axios and Lucide. Styling is provisional: no Figma frames have been inspected.
+Develop locally with PostgreSQL first; migrate to Supabase PostgreSQL at final integration.
+No Supabase account, credentials or connection are needed for local development.
 
-## Run
+## Application
 
-Use Node 22.12+ and npm. From this directory:
+LearnGraph is a full-stack college curriculum platform. Students can browse the public curriculum and
+topic prerequisite graph. Teachers authenticate with JWT and manage batches, semesters, subjects,
+classes, topics and dependencies. The frontend uses React, Vite and React Router. The backend uses
+Java 21, Spring Boot, Spring Data JPA, PostgreSQL and Flyway. Hibernate validates the existing schema;
+Flyway owns DDL. Keep V1 and V2 immutable.
+
+The current verified database uses separate `learning_app` and `learning_migrator` roles. Runtime
+access is restricted; teacher provisioning is administrative. See the deployment guide before
+connecting a hosted backend.
+
+## Fresh verification — 17 December 2026
+
+- 55 Maven tests passed against an isolated disposable PostgreSQL 17 database.
+- 47 frontend unit tests and 34 Playwright tests passed; the production Vite build succeeded.
+- Vite was patched to 7.3.8 for a critical dev-server advisory; `npm audit` reports zero vulnerabilities.
+- The Docker image built and started in the `prod` profile against the isolated database; health
+  returned HTTP 200, public browsing returned 200, and an anonymous write returned 401.
+- Supabase credentials, schemas, grants and Flyway history were verified read-only over TLS. No
+  application data or migrations were changed there.
+- These checks are local preparation, not a cloud deployment or live Vercel rewrite check.
+
+## Start locally
 
 ```sh
-npm ci
-cp .env.example .env.local
-npm run dev
+cp .env.example .env
+# Set three distinct local passwords and JWT_SECRET (openssl rand -base64 32) in .env.
+docker compose up -d postgres
+docker compose up backend
 ```
 
-Open **http://localhost:5173**. Use this hostname because the backend's default
-CORS origin is `http://localhost:5173`, even though Vite binds the IPv4 loopback
-address. The development API defaults to `http://localhost:8080/api`; production builds default to same-origin `/api`. Set
-`VITE_API_BASE_URL` in `.env.development.local` for a development override; include `/api`, and restart Vite. See the [production runbook](../docs/phase-13-production-preparation.md) for release builds.
-Vite environment variables are public browser configuration, never secrets.
-For another frontend origin, configure the existing backend `CORS_ALLOWED_ORIGINS`
-environment variable accordingly. No proxy or Supabase connection is required.
+Health: http://localhost:8080/actuator/health
 
-```sh
-npm run build
-npm run preview
-npm run test:unit
-npm test
-```
+Tests: `docker compose --profile verify run --rm verify`
 
-Preview runs on port 4173; allow `http://localhost:4173` in backend CORS if testing
-live authentication there. Static hosting must serve `index.html` for frontend
-route URLs while keeping `/api` requests routed to Spring Boot. Deploy `dist/`.
-`npm test` uses installed Google Chrome and starts Vite if needed. Its auth
-responses are intercepted fixtures; it is not a live backend integration suite.
+See [database setup](docs/database-setup.md) for prerequisites, environment variables, native Java/Maven
+instructions, persistent data handling and troubleshooting.
 
-See [Phase 8 details and verification](../docs/phase-8-frontend.md).
+## Project references
 
-## Phase 9 management
+- [Architecture and phase plan](docs/architecture.md)
+- [Local database setup](docs/database-setup.md)
+- [Deferred Supabase migration](docs/supabase-migration.md)
+- [Figma access status](docs/figma-status.md)
+- [Phase 3 validation](docs/phase-3-validation.md)
+- [Phase 4 persistence design and validation](docs/phase-4-persistence.md)
+- [Phase 5 authentication, configuration and test results](docs/phase-5-security.md)
+- [Phase 6 curriculum API and test results](docs/phase-6-curriculum-api.md)
+- [Phase 7 topic/dependency API, limitations and tests](docs/phase-7-topics-and-dependencies.md)
+- [Phase 6 finalization, cleanup and Git audit limitations](docs/phase-6-finalization.md)
 
-Teacher routes now include `/teacher/batches` and `/teacher/semesters`. Dashboard,
-setup, subjects and classes connect to the real curriculum API. Student pages and
-the topic placeholder are unchanged. The teacher layout labels styling as provisional.
+The React/Vite frontend provides public student curriculum browsing, topic dependency graphs, and
+teacher authentication and curriculum management. See [frontend setup](frontend/README.md), the
+[Phase 14 staging readiness report](docs/phase-14-staging-readiness.md), and the
+[deployment guide](docs/DEPLOYMENT.md).
 
-`npm run test:unit` runs API-contract, component and session suites.
-`npm run test:live` requires `PHASE9_API_URL` (including `/api`) and
-`PHASE9_TEST_PASSWORD`, plus provisioned `phase9-owner` and `phase9-other` test
-teachers sharing that password. Run only against a disposable local verification
-database with no batches for those accounts. The test creates and deletes its own
-academic hierarchy; never point it at production. See the Phase 9 report for results.
+## Phase 9 teacher interface
+
+Teacher dashboard and batch, semester, subject and class management are implemented
+with explicitly provisional styling. See [Phase 9 report](docs/phase-9-progress.md)
+for API integration, verification results and remaining visual/browser limitations.
+
+For release configuration, database recovery and staging acceptance, see the
+[Phase 13 production preparation runbook](docs/phase-13-production-preparation.md).
+
+## Deployment preparation
+
+The repository includes a production backend Dockerfile, Render Blueprint and Vercel routing
+configuration. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the deployment architecture,
+required settings, certificate handling, verification steps and safe Git publication plan.

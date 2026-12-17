@@ -1,0 +1,27 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1216" height="640" viewBox="0 0 1216 640" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="SVG - Bezier Connector Lines with Flow Markers">
+<path id="Vector" d="M175 140C175 140.7 175.013 141.389 175.04 142.068M230 235C230 234.3 229.989 233.609 229.968 232.928M175.361 146.126C175.53 147.508 175.755 148.845 176.033 150.139M177.074 154.072C177.491 155.387 177.964 156.656 178.489 157.884M180.268 161.549C180.921 162.75 181.625 163.911 182.373 165.038M184.756 168.341C185.591 169.411 186.463 170.452 187.368 171.469M190.156 174.442C191.106 175.406 192.08 176.352 193.073 177.286M196.081 180.036C197.091 180.938 198.114 181.833 199.143 182.726M202.228 185.391C203.255 186.277 204.283 187.166 205.305 188.064M208.344 190.779C209.347 191.695 210.339 192.623 211.315 193.569M214.184 196.463C215.119 197.447 216.031 198.454 216.915 199.488M219.47 202.663C220.283 203.742 221.063 204.853 221.806 205.999M223.886 209.499C224.525 210.678 225.124 211.895 225.678 213.154M227.161 216.947C227.593 218.206 227.982 219.506 228.323 220.85M229.167 224.833C229.391 226.138 229.573 227.482 229.708 228.867" stroke-width="2" stroke="#BCC9C6"/>
+<path id="Vector_2" d="M390 140C390 185 335 185 335 235" stroke-width="2" stroke="#00685F" stroke-opacity="0.5"/>
+<path id="Vector_3" d="M230 300C230 325 290 325 310 345" stroke-width="2.5" stroke="url(#paint0_linear_0_36)"/>
+<path id="Vector_4" d="M760 140C760 215 680 215 680 260" stroke-width="2" stroke="#00685F" stroke-opacity="0.6"/>
+<path id="Vector_5" d="M335 410C335 450 480 435 510 475" stroke-width="3" stroke="url(#paint1_linear_0_36)"/>
+<path id="Vector_6" d="M670 330C670 410 560 410 530 475" stroke-width="2.5" stroke="url(#paint2_linear_0_36)"/>
+<path id="Vector_7" d="M506 475C506 477.208 507.792 479 510 479C512.208 479 514 477.208 514 475C514 472.792 512.208 471 510 471C507.792 471 506 472.792 506 475V475" fill="#00685F"/>
+<path id="Vector_8" d="M331 410C331 412.208 332.792 414 335 414C337.208 414 339 412.208 339 410C339 407.792 337.208 406 335 406C332.792 406 331 407.792 331 410V410" fill="#38DEBB"/>
+<path id="Vector_9" d="M666 330C666 332.208 667.792 334 670 334C672.208 334 674 332.208 674 330C674 327.792 672.208 326 670 326C667.792 326 666 327.792 666 330V330" fill="#00685F"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_36" x1="230" y1="300" x2="312.221" y2="340.49" gradientUnits="userSpaceOnUse">
+<stop stop-color="#00685F" stop-opacity="0.8"/>
+<stop offset="1" stop-color="#38DEBB" stop-opacity="0.9"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_36" x1="335" y1="410" x2="478.603" y2="517.098" gradientUnits="userSpaceOnUse">
+<stop stop-color="#00685F" stop-opacity="0.8"/>
+<stop offset="1" stop-color="#38DEBB" stop-opacity="0.9"/>
+</linearGradient>
+<linearGradient id="paint2_linear_0_36" x1="530" y1="330" x2="696.846" y2="374.624" gradientUnits="userSpaceOnUse">
+<stop stop-color="#00685F" stop-opacity="0.8"/>
+<stop offset="1" stop-color="#38DEBB" stop-opacity="0.9"/>
+</linearGradient>
+</defs>
+</svg>
