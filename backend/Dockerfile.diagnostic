@@ -13,6 +13,8 @@ RUN mvn --batch-mode --no-transfer-progress \
 
 FROM eclipse-temurin:21-jre-alpine
 
+RUN apk add --no-cache openssl
+
 WORKDIR /app
 
 RUN addgroup -S -g 10001 app && \
