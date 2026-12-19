@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://learngraph-api.onrender.com/api/:path*"
+      "destination": "https://learngraph-backend-yq8y.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",
